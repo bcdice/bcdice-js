@@ -79,33 +79,6 @@ diff --git a/lib/bcdice/base.rb b/lib/bcdice/base.rb
 diff --git a/lib/bcdice/common_command/add_dice/node.rb b/lib/bcdice/common_command/add_dice/node.rb
 --- a/lib/bcdice/common_command/add_dice/node.rb
 +++ b/lib/bcdice/common_command/add_dice/node.rb
-@@ -140,7 +140,7 @@ module BCDice
-             lhs = @lhs.eval(game_system, randomizer)
-             rhs = @rhs.eval(game_system, randomizer)
- 
--            return calc(lhs, rhs, game_system.round_type)
-+            return calc(lhs, rhs, game_system.round_type).to_i
-           end
- 
-           # @return [Boolean]
-@@ -177,7 +177,7 @@ module BCDice
-           # @param _round_type [Symbol] ゲームシステムの端数処理設定
-           # @return [Integer] 演算の結果
-           def calc(lhs, rhs, _round_type)
--            lhs.send(@op, rhs)
-+            lhs.send(@op, rhs).to_i
-           end
- 
-           # S式で使う演算子の表現を返す
-@@ -242,7 +242,7 @@ module BCDice
-               return 1
-             end
- 
--            return divide_and_round(lhs, rhs, round_type)
-+            return divide_and_round(lhs, rhs, round_type).to_i
-           end
- 
-           # 除算および端数処理を行う
 @@ -271,9 +271,10 @@ module BCDice
              when RoundType::CEIL
                (dividend.to_f / divisor).ceil
@@ -138,84 +111,18 @@ diff --git a/lib/bcdice/common_command/add_dice/node.rb b/lib/bcdice/common_comm
            end
          end
  
-@@ -342,7 +344,7 @@ module BCDice
-           # @param [Randomizer] randomizer ランダマイザ
-           # @return [Integer] 評価結果
-           def eval(game_system, randomizer)
--            -@body.eval(game_system, randomizer)
-+            -@body.eval(game_system, randomizer).to_i
+diff --git a/lib/bcdice/common_command/choice.rb b/lib/bcdice/common_command/choice.rb
+--- a/lib/bcdice/common_command/choice.rb
++++ b/lib/bcdice/common_command/choice.rb
+@@ -119,7 +119,7 @@
+             items.push(item.delete_suffix(","))
            end
  
-           # @return [Boolean]
-@@ -398,7 +400,7 @@ module BCDice
-             total = dice_list.sum()
-             @text = "#{total}[#{dice_list.join(',')}]"
- 
--            return total
-+            return total.to_i
+-          last_item = scanner.scan_until(termination)
++          last_item = type == BlockDelimiter::SPACE ? scanner.rest : scanner.scan_until(termination)
+           unless last_item
+             return nil
            end
- 
-           # @return [Boolean]
-@@ -529,7 +531,7 @@ module BCDice
- 
-             @text = "#{total}[#{sorted_values.join(',')}]"
- 
--            return total
-+            return total.to_i
-           end
- 
-           # @return [Boolean]
-@@ -590,7 +592,7 @@ module BCDice
-           # @param randomizer [Randomizer]
-           # @return [integer]
-           def eval(game_system, randomizer)
--            @expr.eval(game_system, randomizer)
-+            @expr.eval(game_system, randomizer).to_i
-           end
- 
-           # @return [Boolean]
-@@ -623,7 +625,7 @@ module BCDice
-           # ノードを初期化する
-           # @param [Integer] literal 値
-           def initialize(literal)
--            @literal = literal
-+            @literal = literal.to_i
-           end
- 
-           # 符号を反転した結果の数値ノードを返す
-@@ -635,7 +637,7 @@ module BCDice
-           # ノードを評価する
-           # @return [Integer] 格納している値
-           def eval(_game_system, _randomizer)
--            @literal
-+            @literal.to_i
-           end
- 
-           # @return [Boolean]
-diff --git a/lib/bcdice/common_command/calc/node.rb b/lib/bcdice/common_command/calc/node.rb
---- a/lib/bcdice/common_command/calc/node.rb
-+++ b/lib/bcdice/common_command/calc/node.rb
-@@ -15,7 +15,7 @@ module BCDice
-           def eval(round_type)
-             value =
-               begin
--                @expr.eval(round_type)
-+                @expr.eval(round_type).to_i
-               rescue ZeroDivisionError
-                 "ゼロ除算が発生したため計算できませんでした"
-               end
-diff --git a/lib/bcdice/common_command/repeat.rb b/lib/bcdice/common_command/repeat.rb
---- a/lib/bcdice/common_command/repeat.rb
-+++ b/lib/bcdice/common_command/repeat.rb
-@@ -68,7 +68,7 @@ module BCDice
-           cmd.eval()
-         end
- 
--        if results.count(nil) == @times
-+        if results.count { |i| i == nil } == @times
-           return result_with_text("繰り返し対象のコマンドが実行できませんでした (#{@trailer})")
-         end
- 
 diff --git a/lib/bcdice/dice_table/d66_table.rb b/lib/bcdice/dice_table/d66_table.rb
 --- a/lib/bcdice/dice_table/d66_table.rb
 +++ b/lib/bcdice/dice_table/d66_table.rb
@@ -228,18 +135,6 @@ diff --git a/lib/bcdice/dice_table/d66_table.rb b/lib/bcdice/dice_table/d66_tabl
          chosen = chosen.roll(randomizer) if chosen.respond_to?(:roll)
          RollResult.new(@name, key, chosen)
        end
-diff --git a/lib/bcdice/game_system/Amadeus.rb b/lib/bcdice/game_system/Amadeus.rb
---- a/lib/bcdice/game_system/Amadeus.rb
-+++ b/lib/bcdice/game_system/Amadeus.rb
-@@ -101,7 +101,7 @@ module BCDice
-               end
- 
-             if available_inga
--              inga = inga_table[dice - 1]
-+              inga = inga_table[(dice - 1)]
-               "#{total}_#{result}[#{dice}#{inga}]"
-             else
-               "#{total}_#{result}[#{dice}]"
 diff --git a/lib/bcdice/game_system/ArknightsFan.rb b/lib/bcdice/game_system/ArknightsFan.rb
 --- a/lib/bcdice/game_system/ArknightsFan.rb
 +++ b/lib/bcdice/game_system/ArknightsFan.rb
@@ -700,25 +595,7 @@ diff --git a/lib/bcdice/game_system/GurpsFW.rb b/lib/bcdice/game_system/GurpsFW.
 diff --git a/lib/bcdice/game_system/HeroScale.rb b/lib/bcdice/game_system/HeroScale.rb
 --- a/lib/bcdice/game_system/HeroScale.rb
 +++ b/lib/bcdice/game_system/HeroScale.rb
-@@ -159,11 +159,13 @@ module BCDice
- 
-       def fate_body(natural_result)
-         modified_result = natural_result.dup
--        modified_result.each do |result|
--          if result == 4
--            modified_result << @randomizer.roll_once(4)
--          end
-+        additional = natural_result.count(4)
-+        while additional > 0
-+          value = @randomizer.roll_once(4)
-+          modified_result.push(value)
-+          additional -= 1 if value != 4
-         end
-+
-         subtotal = results_multiplication(natural_result)
-         total = results_multiplication(modified_result)
-         message = "肉体の超越 ＞ #{subtotal}[#{natural_result.join(',')}] ＞ #{total}[#{modified_result.join(',')}]"
-@@ -297,7 +299,7 @@ module BCDice
+@@ -297,7 +297,7 @@ module BCDice
        def fate_acceptance(natural_result, order)
          subtotal = results_multiplication(natural_result)
          if order.length > 3 && order[2] =~ /^\d+$/ && order[3] =~ /^\d+$/
@@ -727,7 +604,7 @@ diff --git a/lib/bcdice/game_system/HeroScale.rb b/lib/bcdice/game_system/HeroSc
            modified_result = natural_result.dup
            modified_result[modified_result.index(change_result[0])] = order[2].to_i
            modified_result[modified_result.index(change_result[1])] = order[3].to_i
-@@ -460,7 +462,7 @@ module BCDice
+@@ -460,7 +460,7 @@ module BCDice
          subtotal = results_multiplication(natural_result)
          modified_result = natural_result.dup
          depravity_num1 = natural_result[0] % 10
@@ -974,13 +851,11 @@ diff --git a/lib/bcdice/game_system/NinjaSlayer.rb b/lib/bcdice/game_system/Ninj
 diff --git a/lib/bcdice/game_system/RuinBreakers.rb b/lib/bcdice/game_system/RuinBreakers.rb
 --- a/lib/bcdice/game_system/RuinBreakers.rb
 +++ b/lib/bcdice/game_system/RuinBreakers.rb
-@@ -67,8 +67,8 @@ module BCDice
-           return nil
+@@ -68,7 +68,7 @@ module BCDice
          end
  
--        success_rate = ArithmeticEvaluator.eval(m[1])
+         success_rate = ArithmeticEvaluator.eval(m[1])
 -        critical_border = m[4]&.to_i || [success_rate / 5, 1].max
-+        success_rate = ArithmeticEvaluator.eval(m[1]).to_i
 +        critical_border = m[4]&.to_i || [(success_rate / 5).to_i, 1].max
          fumble_border = m[6]&.to_i || (success_rate < 100 ? 96 : 99)
  
@@ -1352,18 +1227,18 @@ diff --git a/lib/bcdice/game_system/cthulhu7th_Korean/full_auto.rb b/lib/bcdice/
  
            if (diff >= 1) && (diff < 30)
              hit_bullet_count_base = 1 # 技能値29以下での最低値保障 : 기능치 29 이하일 때의 최저치 보장
-diff --git a/lib/bcdice/loader.rb b/lib/bcdice/loader.rb
---- a/lib/bcdice/loader.rb
-+++ b/lib/bcdice/loader.rb
-@@ -28,7 +28,7 @@ module BCDice
-       class_name = id.tr(":.", "_")
+diff --git a/lib/bcdice/game_system/filled_with/tresure_tables.rb b/lib/bcdice/game_system/filled_with/tresure_tables.rb
+--- a/lib/bcdice/game_system/filled_with/tresure_tables.rb
++++ b/lib/bcdice/game_system/filled_with/tresure_tables.rb
+@@ -11,7 +11,7 @@
+         end
  
-       # 対象ディレクトリの外にあるファイルをロードされないように制約を設ける
--      unless /\A[A-Z]\w*\z/.match?(class_name)
-+      unless /^[A-Z]\w*$/.match?(class_name)
-         return nil
+         rank = m[1].to_i + m[2].to_i
+-        rank = rank.clamp(0, 12)
++        rank = rank.clamp(0, 12).to_i
+
+         return TRESURE_TABLES[rank].roll(@randomizer)
        end
- 
 diff --git a/lib/bcdice/preprocessor.rb b/lib/bcdice/preprocessor.rb
 --- a/lib/bcdice/preprocessor.rb
 +++ b/lib/bcdice/preprocessor.rb
