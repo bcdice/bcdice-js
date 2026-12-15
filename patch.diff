@@ -1070,6 +1070,13 @@ diff --git a/lib/bcdice/game_system/WerewolfTheApocalypse5th.rb b/lib/bcdice/gam
 diff --git a/lib/bcdice/game_system/Yggdrasill.rb b/lib/bcdice/game_system/Yggdrasill.rb
 --- a/lib/bcdice/game_system/Yggdrasill.rb
 +++ b/lib/bcdice/game_system/Yggdrasill.rb
+@@ -112,5 +112,5 @@ module BCDice
+         # 修正値&一投目出目 -ファンブル +クリティカル
+         total_n = total - fa1 + cr1
+-        total_n /= 2 if hoge == true
++        total_n = (total_n / 2).floor if hoge == true
+         # 最終達成値
+         result = "計【 #{total_n} 】"
 @@ -198,7 +198,7 @@ module BCDice
              1
            elsif value <= 11
@@ -1335,3 +1342,62 @@ diff --git a/test/data/calc.toml b/test/data/calc.toml
 +input = "C(-4/10R)"
 +output = "c(-4/10R) ＞ 0"
 +rands = []
+diff --git a/test/data/Yggdrasill.toml b/test/data/Yggdrasill.toml
+--- a/test/data/Yggdrasill.toml
++++ b/test/data/Yggdrasill.toml
+@@ -1900,2 +1900,55 @@
+   { sides = 6, value = 4 },
+ ]
++
++[[ test ]]
++game_system = "Yggdrasill"
++input = "HCFL6+2D6"
++output = "(HCFL6+2D6) ＞ 計【 10 】 ： 6+10[4,6] (cr:1)+5[5] (cr:計1回)"
++rands = [
++  { sides = 6, value = 4 },
++  { sides = 6, value = 6 },
++  { sides = 6, value = 5 },
++]
++
++[[ test ]]
++game_system = "Yggdrasill"
++input = "HCFLT6+2D6"
++output = "(HCFLT6+2D6) ＞ 計【 10 】 ： 6+10[4,6] (cr:1)+5[5] (cr:計1回)\n ＞ ＡＥ【応急処置】 ＞ HPが1(2[2]/2)回復"
++rands = [
++  { sides = 6, value = 4 },
++  { sides = 6, value = 6 },
++  { sides = 6, value = 5 },
++  { sides = 6, value = 2 },
++]
++
++[[ test ]]
++game_system = "Yggdrasill"
++input = "HCFL5+2D6"
++output = "(HCFL5+2D6) ＞ 計【 10 】 ： 5+10[4,6] (cr:1)+5[5] (cr:計1回)"
++rands = [
++  { sides = 6, value = 4 },
++  { sides = 6, value = 6 },
++  { sides = 6, value = 5 },
++]
++
++[[ test ]]
++game_system = "Yggdrasill"
++input = "HCF2D6"
++output = "(HCF2D6) ＞ 計【 -2 】 ： 2[1,1] (fa:2)-5[1,4]"
++rands = [
++  { sides = 6, value = 1 },
++  { sides = 6, value = 1 },
++  { sides = 6, value = 1 },
++  { sides = 6, value = 4 },
++]
++
++[[ test ]]
++game_system = "Yggdrasill"
++input = "CF2D6"
++output = "(CF2D6) ＞ 計【 -3 】 ： 2[1,1] (fa:2)-5[1,4]"
++rands = [
++  { sides = 6, value = 1 },
++  { sides = 6, value = 1 },
++  { sides = 6, value = 1 },
++  { sides = 6, value = 4 },
++]
