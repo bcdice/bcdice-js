@@ -813,7 +813,7 @@ diff --git a/lib/bcdice/game_system/KemonoNoMori.rb b/lib/bcdice/game_system/Kem
          # 行為判定の成功度は [目標値の10の位の数+1]
          # 継続判定の成功度は固定で+1
 -        success_degree = is_action_judge ? target_total / 10 + 1 : 1
-+        success_degree = is_action_judge ? (target_total / 10).to_i + 1 : 1
++        success_degree = is_action_judge ? (target_total / 10).floor + 1 : 1
  
          dice_total = @randomizer.roll_once(12)
          debug('dice_total, target_total, success_degree = ', dice_total, target_total, success_degree)
@@ -1573,4 +1573,42 @@ diff --git a/test/data/NightmareHunterDeep.toml b/test/data/NightmareHunterDeep.
 +output = "(1D6-4>=?) ＞ 1[1]-4 ＞ -3 ＞ 失敗 ＞ 宿命獲得"
 +rands = [
 +  { sides = 6, value = 1 },
++]
+diff --git a/test/data/KemonoNoMori.toml b/test/data/KemonoNoMori.toml
+--- a/test/data/KemonoNoMori.toml
++++ b/test/data/KemonoNoMori.toml
+@@ -772 +772,34 @@
+ ]
++
++
++# Preserve Ruby floor division with a target made negative by its modifier.
++
++[[ test ]]
++game_system = "KemonoNoMori"
++input = "KA2-3"
++output = "(1D12<=-1) ＞ 11 ＞ 大成功（成功度+0, 次の継続判定の目標値を10に変更）"
++success = true
++critical = true
++rands = [
++  { sides = 12, value = 11 },
++]
++
++[[ test ]]
++game_system = "KemonoNoMori"
++input = "KA1-12"
++output = "(1D12<=-11) ＞ 11 ＞ 大成功（成功度+-1, 次の継続判定の目標値を10に変更）"
++success = true
++critical = true
++rands = [
++  { sides = 12, value = 11 },
++]
++
++[[ test ]]
++game_system = "KemonoNoMori"
++input = "KC2-3"
++output = "(1D12<=-1) ＞ 11 ＞ 大成功（成功度+1, 次の継続判定の目標値を10に変更）"
++success = true
++critical = true
++rands = [
++  { sides = 12, value = 11 },
 +]
