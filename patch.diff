@@ -1264,14 +1264,25 @@ diff --git a/lib/bcdice/game_system/filled_with/tresure_tables.rb b/lib/bcdice/g
 diff --git a/lib/bcdice/preprocessor.rb b/lib/bcdice/preprocessor.rb
 --- a/lib/bcdice/preprocessor.rb
 +++ b/lib/bcdice/preprocessor.rb
-@@ -1,5 +1,7 @@
+@@ -1,3 +1,6 @@
  # frozen_string_literal: true
- 
++# backtick_javascript: true
++
 +require "bcdice/arithmetic"
+-
 +
  module BCDice
-   # 入力文字列に対して前処理を行う
-   #
+@@ -39,5 +42,8 @@
+     # 空白より前だけを取る
+     def trim_after_whitespace()
+-      @text = @text.strip.split(/\s/, 2).first
++      # Non-empty commands keep Opal 1.7's edge trimming; do not undo the
++      # new handling of inputs consisting solely of Unicode whitespace.
++      trimmed = %x{ #{@text}.replace(/^[\s\u0000]*|[\s\u0000]*$/g, '') }
++      @text = (trimmed.empty? ? @text.strip : trimmed).split(/\s/, 2).first
+     end
+-
++
 diff --git a/lib/bcdice/user_defined_dice_table.rb b/lib/bcdice/user_defined_dice_table.rb
 --- a/lib/bcdice/user_defined_dice_table.rb
 +++ b/lib/bcdice/user_defined_dice_table.rb
