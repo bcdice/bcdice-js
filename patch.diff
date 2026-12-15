@@ -114,7 +114,16 @@ diff --git a/lib/bcdice/common_command/add_dice/node.rb b/lib/bcdice/common_comm
 diff --git a/lib/bcdice/common_command/choice.rb b/lib/bcdice/common_command/choice.rb
 --- a/lib/bcdice/common_command/choice.rb
 +++ b/lib/bcdice/common_command/choice.rb
-@@ -119,7 +119,7 @@
+@@ -1,5 +1,6 @@
+ # frozen_string_literal: true
++# backtick_javascript: true
+-
++
+ require "strscan"
+-
++
+ module BCDice
+@@ -119,7 +120,7 @@
              items.push(item.delete_suffix(","))
            end
  
@@ -123,10 +132,10 @@ diff --git a/lib/bcdice/common_command/choice.rb b/lib/bcdice/common_command/cho
            unless last_item
              return nil
            end
-@@ -129,3 +129,4 @@
+@@ -129,3 +130,4 @@
 -          items = items.map(&:strip).reject(&:empty?)
 +          # Preserve Opal 1.7's JavaScript whitespace (and NUL) at item boundaries.
-+          items = items.map { |item| item.gsub(/\A[\s\u0000]+|[\s\u0000]+\z/, "") }.reject(&:empty?)
++          items = items.map { |item| %x{ #{item}.replace(/^[\s\u0000]*|[\s\u0000]*$/g, '') } }.reject(&:empty?)
            if items.size == 1
              items = parse_multi_item_shorthand(items.first)
 diff --git a/lib/bcdice/dice_table/d66_table.rb b/lib/bcdice/dice_table/d66_table.rb
@@ -1278,7 +1287,7 @@ diff --git a/lib/bcdice/user_defined_dice_table.rb b/lib/bcdice/user_defined_dic
 diff --git a/test/data/choice.toml b/test/data/choice.toml
 --- a/test/data/choice.toml
 +++ b/test/data/choice.toml
-@@ -263,2 +263,77 @@
+@@ -263,2 +263,109 @@
  output = "項目数は100以下としてください"
  rands = []
 +
@@ -1355,6 +1364,38 @@ diff --git a/test/data/choice.toml b/test/data/choice.toml
 +input = "\u3000"
 +output = ""
 +rands = [
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[A\n B,C]"
++output = "(choice[A\n B,C]) ＞ A\n B"
++rands = [
++  { sides = 2, value = 1 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[A\r B,C]"
++output = "(choice[A\r B,C]) ＞ A\r B"
++rands = [
++  { sides = 2, value = 1 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[A\u2028 B,C]"
++output = "(choice[A\u2028 B,C]) ＞ A\u2028 B"
++rands = [
++  { sides = 2, value = 1 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[A\u2029 B,C]"
++output = "(choice[A\u2029 B,C]) ＞ A\u2029 B"
++rands = [
++  { sides = 2, value = 1 },
 +]
 diff --git a/test/data/KillDeathBusiness.toml b/test/data/KillDeathBusiness.toml
 --- a/test/data/KillDeathBusiness.toml
