@@ -1275,15 +1275,28 @@ diff --git a/lib/bcdice/preprocessor.rb b/lib/bcdice/preprocessor.rb
 diff --git a/lib/bcdice/user_defined_dice_table.rb b/lib/bcdice/user_defined_dice_table.rb
 --- a/lib/bcdice/user_defined_dice_table.rb
 +++ b/lib/bcdice/user_defined_dice_table.rb
-@@ -108,7 +108,7 @@ module BCDice
-     def parse
-       return if @rows
- 
+@@ -1,2 +1,3 @@
+ # frozen_string_literal: true
++# backtick_javascript: true
+-
++
+@@ -53,3 +54,5 @@
+-
++
+-      chosen = row.delete_prefix(key).gsub('\n', "\n").strip
++      value = row.delete_prefix(key).gsub('\n', "\n")
++      # Preserve Opal 1.7's JavaScript whitespace (and NUL) at value boundaries.
++      chosen = %x{ #{value}.replace(/^[\s\u0000]*|[\s\u0000]*$/g, '') }
+       Result.new.tap do |r|
+@@ -110,3 +113,6 @@
+-
++
 -      lines = @text.split(/\R/).map(&:rstrip).reject(&:empty?)
-+      lines = @text.split(/\r?\n/).map(&:rstrip).reject(&:empty?)
++      lines = @text.split(/\r?\n/).map do |line|
++        # Preserve Opal 1.7's right trim without accepting indentation.
++        %x{ #{line}.replace(/[\s\u0000]*$/, '') }
++      end.reject(&:empty?)
        @name = lines.shift
-       @type = lines.shift.upcase
-       @rows = lines
 diff --git a/test/data/choice.toml b/test/data/choice.toml
 --- a/test/data/choice.toml
 +++ b/test/data/choice.toml

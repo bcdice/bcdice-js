@@ -111,6 +111,25 @@ D66d
 64:a
 65:a
 66:a`;
+
+  it('preserves legacy whitespace handling at row and value boundaries', () => {
+    const table = new UserDefinedDiceTable('例\u3000\r\n1D2\u00A0\r\n\u3000\r\n1:\u00A0A B\u3000\r\n2:B\r\n');
+    const [randomizer, random] = mockedRandomizer([[1, 2]]);
+    expect(table.validate()).to.be.true;
+    expect(table.roll(randomizer)?.text).to.equal('例(1) ＞ A B');
+    expect(random.callCount).to.equal(1);
+  });
+
+  it('preserves escaped newlines and interior space in a selected value', () => {
+    const table = new UserDefinedDiceTable('例\n1D1\n1:\\n\u3000A\\n B\u00A0\\n');
+    expect(table.roll(mockedRandomizer([[1, 1]])[0])?.text).to.equal('例(1) ＞ A\n B');
+  });
+
+  it('does not accept indentation on the dice type or row index', () => {
+    expect(new UserDefinedDiceTable('例\n\u30001D1\n1:A').validate()).to.be.false;
+    expect(new UserDefinedDiceTable('例\n1D1\n\u00A01:A').validate()).to.be.false;
+  });
+
   it('id6_1', () => {
     const table = new UserDefinedDiceTable(text_1d6);
     const result = table.roll(mockedRandomizer([[1, 6]])[0]);
