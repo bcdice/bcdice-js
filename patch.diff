@@ -123,6 +123,12 @@ diff --git a/lib/bcdice/common_command/choice.rb b/lib/bcdice/common_command/cho
            unless last_item
              return nil
            end
+@@ -129,3 +129,4 @@
+-          items = items.map(&:strip).reject(&:empty?)
++          # Preserve Opal 1.7's JavaScript whitespace (and NUL) at item boundaries.
++          items = items.map { |item| item.gsub(/\A[\s\u0000]+|[\s\u0000]+\z/, "") }.reject(&:empty?)
+           if items.size == 1
+             items = parse_multi_item_shorthand(items.first)
 diff --git a/lib/bcdice/dice_table/d66_table.rb b/lib/bcdice/dice_table/d66_table.rb
 --- a/lib/bcdice/dice_table/d66_table.rb
 +++ b/lib/bcdice/dice_table/d66_table.rb
@@ -1269,6 +1275,87 @@ diff --git a/lib/bcdice/user_defined_dice_table.rb b/lib/bcdice/user_defined_dic
        @name = lines.shift
        @type = lines.shift.upcase
        @rows = lines
+diff --git a/test/data/choice.toml b/test/data/choice.toml
+--- a/test/data/choice.toml
++++ b/test/data/choice.toml
+@@ -263,2 +263,77 @@
+ output = "項目数は100以下としてください"
+ rands = []
++
++# JavaScript compatibility at item boundaries; full-width blank input still yields no result.
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice あ\u3000い"
++output = "(choice あ い) ＞ あ"
++rands = [
++  { sides = 2, value = 1 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[A\u00A0,\u2003B]"
++output = "(choice[A,B]) ＞ B"
++rands = [
++  { sides = 2, value = 2 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice(\uFEFFA,\u202FB\u2028)"
++output = "(choice(A,B)) ＞ B"
++rands = [
++  { sides = 2, value = 2 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "schoice2 A\u3000B\u00A0C"
++output = "(choice2 A B C) ＞ A C"
++secret = true
++rands = [
++  { sides = 3, value = 1 },
++  { sides = 2, value = 2 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[\u0000A\u0000,\u0000\u1680,B]"
++output = "(choice[A,B]) ＞ A"
++rands = [
++  { sides = 2, value = 1 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[A\u200BB, C\u180E,\u3000D\u3000]"
++output = "(choice[A\u200BB,C\u180E,D]) ＞ C\u180E"
++rands = [
++  { sides = 3, value = 2 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[  A\u3000 B\t , Z  ]"
++output = "(choice[A\u3000 B,Z]) ＞ A\u3000 B"
++rands = [
++  { sides = 2, value = 1 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "choice[A\u2029,B]"
++output = "(choice[A,B]) ＞ A"
++rands = [
++  { sides = 2, value = 1 },
++]
++
++[[ test ]]
++game_system = "DiceBot"
++input = "\u3000"
++output = ""
++rands = [
++]
 diff --git a/test/data/KillDeathBusiness.toml b/test/data/KillDeathBusiness.toml
 --- a/test/data/KillDeathBusiness.toml
 +++ b/test/data/KillDeathBusiness.toml
