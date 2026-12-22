@@ -3,5 +3,8 @@
   "compilerOptions": {
     "rootDir": ".",
     "esModuleInterop": true,
+    "target": "es2022",
+    "module": "node20",
+    "resolveJsonModule": false,
   }
 }
