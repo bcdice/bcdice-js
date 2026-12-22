@@ -13,7 +13,7 @@ loaders.forEach(([path, title /*, dynamic */ ]) => {
     I18n.$clear_translate_table();
     let loader: Loader;
     it('can be imported', async () => {
-      loader = new (await import(path)).default();
+      loader = new (require(path)).default();
     });
 
     it('loads game system class', async () => {
